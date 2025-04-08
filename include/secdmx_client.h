@@ -106,17 +106,20 @@ typedef enum {
 
 /**SECTS Indexer's Ring buffer.*/
 typedef struct {
-  size_t buffer;                    /**< Ring buffer's address.*/
-  size_t len;                       /**< Ring buffer's length.*/
-  size_t w_offset;                  /**< Ring buffer's write offset.*/
-  size_t r_offset;                  /**< Ring buffer's read offset.*/
-  size_t size;                      /**< Ring buffer's data length.*/
+  union {
+    uint8_t *buffer;              /**< Ring buffer's address.*/
+    uint64_t dummy;
+    };
+  uint64_t len;                   /**< Ring buffer's length.*/
+  uint64_t w_offset;              /**< Ring buffer's write offset.*/
+  uint64_t r_offset;              /**< Ring buffer's read offset.*/
+  uint64_t size;                  /**< Ring buffer's data length.*/
 } SECTS_IndexerRingBuffer_t;
 
 /**SECTS Indexer's PUSI.*/
 typedef struct {
-  size_t start;                     /**< Start position of PUSI.*/
-  size_t end;                       /**< End position of PUSI.*/
+  uint64_t start;                     /**< Start position of PUSI.*/
+  uint64_t end;                       /**< End position of PUSI.*/
   int flags;                        /**< SECTS_INDEX_PUSI etc.*/
   uint64_t pts;                     /**< Pts of the PUSI.*/
   SECTS_IndexerPusiState_t state;   /**< State of the PUSI.*/
@@ -142,7 +145,9 @@ int SECTS_OpenSession(size_t *session);
  */
 int SECTS_CloseSession(size_t session);
 
-/**\brief Allocate a secure buffer for secure dvr
+/**\brief Allocate a secure buffer for secure dvr. This function does not
+ * \need to be called when the CAS TA is responsible for allocating secure
+ * \memory for the DVR.
  * \param[in] session The session which the secure buffer belongs to
  * \param[in] size The secure buffer size
  * \retval a pointer On Success
@@ -174,7 +179,8 @@ int SECTS_SetVideoParams(size_t session, int pid, int format);
  */
 int SECTS_SetAudioParams(size_t session, int pid);
 
-/**\brief Parse the indexs from the ring buffer
+/**\brief Parse the indexs from the ring buffer. The memory address of the
+ * \ringbuffer is either allocated by SECTS_AllocSecureBuffer or by CAS TA.
  * \param[in] session The session which the ring buffer belongs to
  * \param[in,out] ringbuf The ringbu buffer struct
  * \param[in,out] pusi The pusi parsed from the ring buffer
@@ -188,6 +194,15 @@ int SECTS_IndexerParse(
         SECTS_IndexerPusi_t *pusi,
         size_t max_pusi_cnt);
 
+/**\brief Copy from sec_buf to the new inject buffer. This function is required
+ * \for the TSE scrambling mode. When necessary, each session can have an inject
+ * \buffer. This function implements the copying of data from sec_buf to the
+ * \inject buffer to support injection into the TSE.
+ * \param[in] session The ts indexer session
+ * \param[in] len The size of sec_buf allocated by SECTS_AllocSecureBuffer or by CAS TA
+ * \retval secure inject buffer address On Success
+ * \return -1.
+ */
 size_t SECTS_Map2InjBuff(size_t session, size_t sec_buf, size_t len);
 
 /**\brief Deinit Secure TS client
