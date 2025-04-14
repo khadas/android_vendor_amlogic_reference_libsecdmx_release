@@ -96,6 +96,13 @@ typedef enum {
   SECTS_VIDEO_FORMAT_HEVC           /**< HEVC.*/
 } SECTS_VideoStreamFormat_t;
 
+/**SECTS Video parameters.*/
+typedef struct {
+  uint16_t pid;
+  SECTS_VideoStreamFormat_t format;
+  int only_report_idr_iframe;
+} SECTS_VideoParameter_t;
+
 /**SECTS Indexer's PUSI state.*/
 typedef enum {
   SECTS_INDEXER_PUSI_NONE,          /**< PUSI init state.*/
@@ -164,12 +171,11 @@ int SECTS_FreeSecureBuffer(size_t session, void *p);
 
 /**\brief Set video parameters for ts indexer
  * \param[in] session The session which the video belongs to
- * \param[in] pid The video pid
- * \param[in] pid The video format
+ * \param[in] video_param The SECTS_VideoParameter_t type video param
  * \retval 0 On Success
  * \return Error code.
  */
-int SECTS_SetVideoParams(size_t session, int pid, int format);
+int SECTS_SetVideoParams(size_t session, SECTS_VideoParameter_t *video_param);
 
 /**\brief Set audio parameters for ts indexer
  * \param[in] session The session which the audio belongs to
