@@ -5,12 +5,22 @@
 extern "C" {
 #endif
 
+#define TAVERSION "2.0.0"
+
 /**\brief Init Secure Demux client
  * \param[in] use_ts_clone The ts clone enable statue
  * \retval SECDMX_SUCCESS On Success
  * \return Error code.
  */
 int SECDMX_Init(int use_ts_clone);
+
+/**\brief Init Secure Demux client
+ * \param[in] ver The version to check.
+ * \retval SECDMX_SUCCESS On Success
+ * \return Error code.
+ */
+int SECDMX_CheckVer(size_t *ver);
+
 
 /**\brief Deinit Secure Demux client
  * \retval SECDMX_SUCCESS On Success
