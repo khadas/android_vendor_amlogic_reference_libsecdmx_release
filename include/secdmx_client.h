@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-#define TAVERSION "2.0.0"
+#define TAVERSION "2.0.1"
 
 /**\brief Init Secure Demux client
  * \param[in] use_ts_clone The ts clone enable statue
