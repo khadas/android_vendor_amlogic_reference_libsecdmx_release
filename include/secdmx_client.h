@@ -5,7 +5,7 @@
 extern "C" {
 #endif
 
-#define TAVERSION "2.0.1"
+#define TAVERSION "2.1.1"
 
 /**\brief Init Secure Demux client
  * \param[in] use_ts_clone The ts clone enable statue
@@ -194,6 +194,14 @@ int SECTS_SetVideoParams(size_t session, SECTS_VideoParameter_t *video_param);
  * \return Error code.
  */
 int SECTS_SetAudioParams(size_t session, int pid);
+
+/**\brief Set scb for descrambled ts packet in secure buffer
+ * \param[in] session The secure ts indexer session
+ * \param[in] scb The scb value to set for all ts packet
+ * \retval 0 On Success
+ * \return Error code.
+ */
+int SECTS_SetSCB(size_t session, int scb);
 
 /**\brief Parse the indexs from the ring buffer. The memory address of the
  * \ringbuffer is either allocated by SECTS_AllocSecureBuffer or by CAS TA.
